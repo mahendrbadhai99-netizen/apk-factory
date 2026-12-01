@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APK Factory Pro | Mahendr</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #7c3aed;
+            --accent-hover: #6d28d9;
+            --success: #34d399;
+            --warning: #facc15;
+            --border: #334155;
+        }
+        body {
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 650px;
+            width: 100%;
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+            margin-top: 50px;
+        }
+        h1 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        p {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        input[type="text"],
+        input[type="url"],
+        select {
+            width: 100%;
+            padding: 15px;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 16px;
+            box-sizing: border-box; /* Important for padding */
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .helper-text {
+            font-size: 0.85em;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+        button {
+            width: 100%;
+            padding: 18px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: background 0.3s, transform 0.1s;
+        }
+        button:hover {
+            background: var(--accent-hover);
+        }
+        button:active {
+            transform: scale(0.99);
+        }
+        #buildStatus {
+            margin-top: 30px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none; /* Hidden by default */
+            font-weight: bold;
+        }
+        .status-loading {
+            background: rgba(250, 204, 21, 0.1);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+            display: block !important;
+        }
+        .status-success {
+            background: rgba(52, 211, 153, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+            display: block !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🛠️ APK Factory</h1>
+        <p>अपने HTML, CSS, JS प्रोजेक्ट्स को सीधे Android APK में बदलें</p>
+
+        <div class="form-group">
+            <label for="appName">App Name</label>
+            <input type="text" id="appName" placeholder="e.g. My Game Booster" required>
+            <div class="helper-text">यह नाम आपके ऐप के अंदर और आइकन के नीचे दिखेगा।</div>
+        </div>
+
+        <div class="form-group">
+            <label for="pkgName">Package Name</label>
+            <input type="text" id="pkgName" placeholder="e.g. com.mahendr.mygame" required>
+            <div class="helper-text">यह ऐप की एक अनोखी आईडी होती है (जैसे: `com.yourname.appname`)।</div>
+        </div>
+
+        <div class="form-group">
+            <label for="appUrl">Project Source (URL / GitHub Link)</label>
+            <input type="url" id="appUrl" placeholder="e.g. https://your-project.github.io/index.html" required>
+            <div class="helper-text">वह लाइव लिंक या HTML फाइल का GitHub लिंक डालें जिसे ऐप में दिखाना है।</div>
+        </div>
+
+        <div class="form-group">
+            <label for="admobOption">Google AdMob (Optional)</label>
+            <select id="admobOption">
+                <option value="no">Disable Ads</option>
+                <option value="yes">Enable AdMob (Banner + Interstitial)</option>
+            </select>
+            <div class="helper-text">अगर विज्ञापन दिखाने हैं, तो बाद में PC पर असली IDs डालनी होंगी।</div>
+        </div>
+
+        <button onclick="startBuildProcess()">Build APK / AAB Project</button>
+
+        <div id="buildStatus"></div>
+    </div>
+
+    <script>
+        function startBuildProcess() {
+            const appName = document.getElementById('appName').value;
+            const pkgName = document.getElementById('pkgName').value;
+            const appUrl = document.getElementById('appUrl').value;
+            const statusDiv = document.getElementById('buildStatus');
+
+            if(!appName || !pkgName || !appUrl) {
+                alert("⚠️ कृपया App Name, Package Name और Project Source भरें!");
+                return;
+            }
+
+            // Show loading status
+            statusDiv.className = 'status-loading';
+            statusDiv.innerText = `⏳ प्रोजेक्ट "${appName}" (${pkgName}) कंपाइल हो रहा है... कृपया प्रतीक्षा करें...`;
+
+            // Simulate build process (replace this with actual GitHub Pages deployment link logic later)
+            setTimeout(() => {
+                statusDiv.className = 'status-success';
+                statusDiv.innerText = `✅ सफलता! प्रोजेक्ट तैयार है। अब PC पर Android Studio खोलें और इस वेब लिंक या HTML फाइल को APK में लपेटें (Wrap)।`;
+                
+                // Optional: Scroll to status
+                statusDiv.scrollIntoView({ behavior: 'smooth' });
+
+            }, 3500); // 3.5 seconds simulation
+        }
+    </script>
+
+</body>
+  </html>
+  
